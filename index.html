@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎄 නත්තල් විශේෂ තෑගි - නොමිලේ Data සහ Reload! 🎁</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans Sinhala', 'Poppins', sans-serif;
+      background: radial-gradient(circle at top, #991b1b 0%, #450a0a 55%, #1c0404 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: #fff;
+    }
+
+    /* Snowfall Animation */
+    .snowflake {
+      position: fixed;
+      top: -10px;
+      color: rgba(255, 255, 255, 0.85);
+      user-select: none;
+      pointer-events: none;
+      z-index: 50;
+      animation: fall linear infinite;
+    }
+    @keyframes fall {
+      0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(110vh) rotate(360deg); opacity: 0.3; }
+    }
+
+    /* Wheel Pointer */
+    .wheel-pointer {
+      width: 0;
+      height: 0;
+      border-left: 18px solid transparent;
+      border-right: 18px solid transparent;
+      border-top: 34px solid #facc15;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.6));
+      z-index: 20;
+    }
+
+    .wheel-container {
+      box-shadow: 0 0 0 10px #eab308, 0 0 0 16px #15803d, 0 20px 45px rgba(0,0,0,0.8);
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 20px rgba(250, 204, 21, 0.6); }
+      50% { transform: scale(1.04); box-shadow: 0 0 35px rgba(250, 204, 21, 0.95); }
+    }
+    .btn-glow {
+      animation: pulseGlow 2s infinite;
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+  </style>
+</head>
+<body class="pb-12">
+
+  <!-- Snowflakes Container -->
+  <div id="snow-container"></div>
+
+  <!-- Top Christmas Banner -->
+  <header class="text-center pt-6 pb-3 px-4 relative z-10">
+    <div class="inline-block bg-yellow-400 text-red-950 font-extrabold text-xs md:text-sm px-4 py-1 rounded-full shadow-lg mb-2 uppercase tracking-wider">
+      🎅 2026 නත්තල් විශේෂ දීමනාව 🎄
+    </div>
+    <h1 class="text-2xl md:text-4xl font-extrabold text-white drop-shadow-md leading-snug">
+      වාසනාවන්ත රෝදය කරකවා <br class="sm:hidden" />
+      <span class="text-yellow-300">2GB Data</span> හෝ <span class="text-green-400">Rs.100 Reload</span> දිනාගන්න!
+    </h1>
+    <p class="text-red-100 text-sm md:text-base mt-2 max-w-md mx-auto">
+      නත්තල වෙනුවෙන් ඔබට ලැබෙන විශේෂ තෑග්ග දිනාගැනීමට පහත රෝදය කරකවන්න!
+    </p>
+  </header>
+
+  <!-- Live Winners Ticker -->
+  <div class="max-w-md mx-auto px-4 mb-5 relative z-10">
+    <div class="bg-black/40 border border-yellow-500/30 rounded-xl px-3 py-2 flex items-center gap-2 text-xs text-yellow-200">
+      <span class="inline-block w-2.5 h-2.5 rounded-full bg-green-400 animate-ping"></span>
+      <span id="live-winner-text" class="truncate font-medium">077****482 අංකයට දැන් 2GB Data සක්‍රීය විය! 🎉</span>
+    </div>
+  </div>
+
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-md mx-auto px-4 relative z-10">
+
+    <!-- ==================== STEP 1: SPIN WHEEL ==================== -->
+    <section id="step-spin" class="glass-card rounded-3xl p-5 text-center shadow-2xl">
+      <div class="flex justify-between items-center bg-black/30 rounded-xl px-4 py-2 mb-4 border border-white/10">
+        <span class="text-sm text-gray-200">ඉතිරි අවස්ථා (Spins):</span>
+        <span id="spins-left-badge" class="bg-yellow-400 text-red-950 font-extrabold px-3 py-0.5 rounded-lg text-sm">
+          3 ක් ඇත
+        </span>
+      </div>
+
+      <!-- Wheel Wrapper -->
+      <div class="relative flex flex-col items-center justify-center my-3">
+        <!-- Pointer -->
+        <div class="wheel-pointer -mb-3 relative"></div>
+
+        <!-- Wheel Canvas -->
+        <div class="wheel-container rounded-full relative w-72 h-72 sm:w-80 sm:h-80 flex items-center justify-center bg-red-900">
+          <canvas id="wheelCanvas" width="320" height="320" class="w-full h-full rounded-full"></canvas>
+          
+          <!-- Center Cap -->
+          <div class="absolute w-14 h-14 rounded-full bg-gradient-to-b from-yellow-300 to-yellow-600 border-4 border-white shadow-xl flex items-center justify-center text-red-950 font-extrabold text-xs">
+            SPIN
+          </div>
+        </div>
+      </div>
+
+      <!-- Spin Button -->
+      <button id="spinBtn" onclick="handleSpin()" class="btn-glow mt-5 w-full bg-gradient-to-r from-yellow-400 via-yellow-500 to-amber-500 hover:from-yellow-300 hover:to-amber-400 text-red-950 font-extrabold text-lg py-3.5 rounded-2xl shadow-xl transition transform active:scale-95 cursor-pointer">
+        🎡 දැන් කරකවන්න (SPIN NOW)
+      </button>
+
+      <p id="spin-hint" class="text-xs text-red-200 mt-3">
+        * එක් අයෙකුට අවස්ථා 3ක් හිමිවේ.
+      </p>
+    </section>
+
+    <!-- ==================== STEP 2: PHONE NUMBER FORM ==================== -->
+    <section id="step-phone" class="hidden glass-card rounded-3xl p-6 text-center shadow-2xl">
+      <div class="w-16 h-16 bg-green-500/20 border-2 border-green-400 rounded-full flex items-center justify-center mx-auto mb-3 text-3xl">
+        🎉
+      </div>
+      <h2 class="text-2xl font-extrabold text-yellow-300">සුභ පැතුම්!</h2>
+      <p class="text-white text-base mt-1">
+        ඔබ <span id="won-prize-display" class="bg-green-600 text-white font-bold px-2.5 py-0.5 rounded-lg">2GB Data</span> දිනාගෙන ඇත!
+      </p>
+
+      <div class="mt-5 text-left bg-black/30 p-4 rounded-2xl border border-white/10">
+        <label class="block text-sm font-semibold text-yellow-200 mb-2">
+          ඔබගේ දුරකථන අංකය ඇතුළත් කරන්න:
+        </label>
+        <div class="relative">
+          <input 
+            type="tel" 
+            id="phoneInput" 
+            maxlength="10"
+            placeholder="07X XXXXXXX" 
+            oninput="detectNetwork(this.value)"
+            class="w-full bg-white text-gray-900 font-bold text-lg px-4 py-3 rounded-xl focus:outline-none focus:ring-4 focus:ring-yellow-400 tracking-wider"
+          />
+          <span id="networkBadge" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-xs font-extrabold px-2.5 py-1 rounded-md bg-gray-800 text-white">
+            NETWORK
+          </span>
+        </div>
+        <p id="phoneError" class="hidden text-red-300 text-xs mt-1.5 font-medium">
+          ⚠️ කරුණාකර නිවැරදි අංක 10ක දුරකථන අංකයක් ඇතුළත් කරන්න (උදා: 0771234567).
+        </p>
+
+        <button onclick="submitPhoneNumber()" class="mt-4 w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-400 hover:to-emerald-500 text-white font-extrabold text-base py-3.5 rounded-xl shadow-lg transition transform active:scale-95 cursor-pointer">
+          තෑග්ග ලබාගැනීමට ඉදිරියට යන්න ➔
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 3: TASKS (WHATSAPP & ADS) ==================== -->
+    <section id="step-tasks" class="hidden space-y-4">
+      
+      <!-- Summary Header -->
+      <div class="glass-card rounded-2xl p-4 border-l-4 border-yellow-400 flex items-center justify-between">
+        <div>
+          <p class="text-xs text-gray-300">තෝරාගත් අංකය: <span id="display-phone" class="font-bold text-white">077XXXXXXX</span></p>
+          <p class="text-sm font-bold text-yellow-300 mt-0.5">
+            හිමිවන තෑග්ග: <span id="current-reward-badge" class="text-green-400 underline">2GB Data</span>
+          </p>
+        </div>
+        <div class="text-2xl">🎁</div>
+      </div>
+
+      <!-- TASK 1: WHATSAPP SHARE -->
+      <div class="glass-card rounded-3xl p-5 shadow-xl">
+        <div class="flex items-center justify-between mb-2">
+          <span class="bg-green-600 text-white text-xs font-extrabold px-3 py-1 rounded-full">පියවර 1 (Task 1)</span>
+          <span id="task1-status" class="text-xs font-bold text-yellow-300">සම්පූර්ණ නැත</span>
+        </div>
+        <h3 class="text-lg font-bold text-white">WhatsApp හරහා මිතුරන්ට යවන්න</h3>
+        <p class="text-xs text-gray-200 mt-1 leading-relaxed">
+          ඔබගේ තෑග්ග සක්‍රීය කිරීමට පහත බොත්තම ඔබා අපගේ වෙබ් අඩවියේ Link එක <b>WhatsApp මිතුරන් 10 දෙනෙකුට</b> සහ <b>WhatsApp Groups 3 කට</b> Share කරන්න.
+        </p>
+
+        <!-- Friends Progress -->
+        <div class="mt-4">
+          <div class="flex justify-between text-xs font-semibold mb-1">
+            <span>👤 මිතුරන් (Friends):</span>
+            <span id="friends-count-text" class="text-yellow-300">0 / 10</span>
+          </div>
+          <div class="w-full bg-black/40 rounded-full h-2.5 overflow-hidden">
+            <div id="friends-bar" class="bg-green-400 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Groups Progress -->
+        <div class="mt-3">
+          <div class="flex justify-between text-xs font-semibold mb-1">
+            <span>👥 සමූහයන් (WhatsApp Groups):</span>
+            <span id="groups-count-text" class="text-yellow-300">0 / 3</span>
+          </div>
+          <div class="w-full bg-black/40 rounded-full h-2.5 overflow-hidden">
+            <div id="groups-bar" class="bg-emerald-400 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <button id="whatsappBtn" onclick="handleWhatsAppShare()" class="mt-4 w-full bg-[#25D366] hover:bg-[#20bd5a] text-gray-950 font-extrabold py-3 rounded-xl shadow-lg flex items-center justify-center gap-2 transition transform active:scale-95 cursor-pointer">
+          <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/></svg>
+          <span id="whatsappBtnText">WhatsApp හි Share කරන්න (0/13)</span>
+        </button>
+      </div>
+
+      <!-- TASK 2: WATCH 10 ADS -->
+      <div class="glass-card rounded-3xl p-5 shadow-xl">
+        <div class="flex items-center justify-between mb-2">
+          <span class="bg-blue-600 text-white text-xs font-extrabold px-3 py-1 rounded-full">පියවර 2 (Task 2)</span>
+          <span id="task2-status" class="text-xs font-bold text-yellow-300">සම්පූර්ණ නැත</span>
+        </div>
+        <h3 class="text-lg font-bold text-white">අනුග්‍රාහක දැන්වීම් 10ක් නරඹන්න</h3>
+        <p class="text-xs text-gray-200 mt-1 leading-relaxed">
+          ඔබගේ තෑග්ග නොමිලේ ලබාදීමට අපගේ අනුග්‍රාහක දැන්වීම් (Ads) 10ක් බැලිය යුතුය. පහත බොත්තම ඔබා දැන්වීම Open වූ පසු නැවත මෙම පිටුවට පැමිණෙන්න.
+        </p>
+
+        <!-- Ads Progress -->
+        <div class="mt-4">
+          <div class="flex justify-between text-xs font-semibold mb-1">
+            <span>📺 නැරඹූ දැන්වීම් (Ads Watched):</span>
+            <span id="ads-count-text" class="text-yellow-300">0 / 10</span>
+          </div>
+          <div class="w-full bg-black/40 rounded-full h-3 overflow-hidden">
+            <div id="ads-bar" class="bg-yellow-400 h-3 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <button id="watchAdBtn" onclick="handleWatchAd()" class="mt-4 w-full bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-400 hover:to-indigo-500 text-white font-extrabold py-3 rounded-xl shadow-lg transition transform active:scale-95 cursor-pointer">
+          ▶️ දැන්වීම බලන්න (1 / 10)
+        </button>
+      </div>
+
+      <!-- BONUS TASK: DOUBLE YOUR REWARD (WATCH 10 MORE ADS) -->
+      <div id="bonus-card" class="glass-card rounded-3xl p-5 shadow-xl border-2 border-yellow-400/70 relative overflow-hidden">
+        <div class="absolute top-0 right-0 bg-yellow-400 text-red-950 text-[10px] font-extrabold px-3 py-0.5 rounded-bl-xl uppercase">
+          Double Bonus 🔥
+        </div>
+        <h3 id="bonus-title" class="text-lg font-extrabold text-yellow-300">
+          🚀 තෑග්ග දෙගුණ කරගන්න!
+        </h3>
+        <p id="bonus-desc" class="text-xs text-gray-100 mt-1 leading-relaxed">
+          ඔබට අවශ්‍ය නම් තවත් දැන්වීම් 10ක් නරඹා ඔබ දිනාගත් තෑග්ග <b>දෙගුණයක් (2x)</b> කරගත හැක! (අත්‍යවශ්‍ය නොවේ - කැමති නම් පමණක් කරන්න).
+        </p>
+
+        <!-- Bonus Ads Progress -->
+        <div class="mt-3">
+          <div class="flex justify-between text-xs font-semibold mb-1">
+            <span>⭐ Bonus දැන්වීම්:</span>
+            <span id="bonus-ads-text" class="text-yellow-300">0 / 10</span>
+          </div>
+          <div class="w-full bg-black/40 rounded-full h-2.5 overflow-hidden">
+            <div id="bonus-ads-bar" class="bg-gradient-to-r from-yellow-400 to-orange-500 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <button id="watchBonusAdBtn" onclick="handleWatchBonusAd()" class="mt-3.5 w-full bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white font-bold py-2.5 rounded-xl text-sm shadow-md transition transform active:scale-95 cursor-pointer">
+          ⚡ Bonus දැන්වීම බලන්න (1 / 10)
+        </button>
+      </div>
+
+      <!-- FINAL CLAIM BUTTON -->
+      <div class="pt-2">
+        <button id="finalClaimBtn" onclick="claimFinalReward()" disabled class="w-full bg-gray-600 text-gray-300 font-extrabold text-lg py-4 rounded-2xl shadow-xl transition cursor-not-allowed">
+          🔒 තෑග්ග ලබාගන්න (පියවර 1 සහ 2 සම්පූර්ණ කරන්න)
+        </button>
+      </div>
+
+    </section>
+
+    <!-- ==================== STEP 4: FINAL CONFIRMATION ==================== -->
+    <section id="step-success" class="hidden glass-card rounded-3xl p-6 text-center shadow-2xl border-2 border-green-400">
+      <div class="w-20 h-20 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-4 text-4xl shadow-lg animate-bounce">
+        ✅
+      </div>
+      <h2 class="text-2xl font-extrabold text-white">අයදුම්පත සාර්ථකව යොමු විය!</h2>
+      <p class="text-sm text-green-200 mt-2">
+        සුභ නත්තලක් වේවා! 🎄 ඔබගේ තෑග්ග පහත විස්තර අනුව සක්‍රීය වීමට සූදානම්.
+      </p>
+
+      <div class="bg-black/40 rounded-2xl p-4 my-5 text-left space-y-2 border border-white/10 text-sm">
+        <div class="flex justify-between">
+          <span class="text-gray-400">දුරකථන අංකය:</span>
+          <span id="final-phone" class="font-bold text-white">077XXXXXXX</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-400">හිමිවන තෑග්ග:</span>
+          <span id="final-prize" class="font-extrabold text-yellow-300 text-base">2GB Data</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-400">තත්ත්වය (Status):</span>
+          <span class="text-green-400 font-bold">Processing (පැය 24 ඇතුළත)</span>
+        </div>
+      </div>
+
+      <p class="text-xs text-gray-300 leading-relaxed">
+        * නත්තල් දීමනා තදබදය හේතුවෙන් ඔබගේ දුරකථන අංකයට තෑග්ග ලැබීමට පැය 24ක් දක්වා ගත විය හැක.
+      </p>
+    </section>
+
+  </main>
+
+  <!-- Result Popup Modal (Try Again / Win) -->
+  <div id="spinModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-gradient-to-b from-red-900 to-red-950 border-2 border-yellow-400 rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl transform transition-all">
+      <div id="modalEmoji" class="text-5xl mb-3">😅</div>
+      <h3 id="modalTitle" class="text-2xl font-extrabold text-white">අයියෝ! Try Again</h3>
+      <p id="modalMsg" class="text-sm text-red-100 mt-2">
+        මේ වතාවේ වාසනාව නෑ. තව අවස්ථා 2ක් තියෙනවා, නැවත කරකවන්න!
+      </p>
+      <button id="modalBtn" onclick="closeSpinModal()" class="mt-5 w-full bg-yellow-400 hover:bg-yellow-300 text-red-950 font-extrabold py-3 rounded-xl shadow-lg cursor-pointer">
+        නැවත කරකවන්න 🎡
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT LOGIC                                                      -->
+  <!-- ===================================================================== -->
+  <script>
+    // ඔයාගේ Adsterra / Smartlink Ad URL එක මෙතන දාලා තියෙන්නේ:
+    const ADSTERRA_DIRECT_LINK = "https://asiafilm.org/4/b79ea228c628a3cac53e90e9acc9761b";
+
+    // Wheel Segments (6 segments = 60 degrees each)
+    const segments = [
+      { label: "2GB Data", color: "#15803d", text: "#ffffff" },      // Index 0
+      { label: "Try Again", color: "#dc2626", text: "#fef08a" },     // Index 1
+      { label: "Rs.50 Reload", color: "#eab308", text: "#450a0a" },  // Index 2
+      { label: "Try Again", color: "#991b1b", text: "#ffffff" },     // Index 3
+      { label: "Rs.100 Reload", color: "#16a34a", text: "#ffffff" }, // Index 4
+      { label: "Try Again", color: "#b91c1c", text: "#fef08a" }      // Index 5
+    ];
+
+    // Possible Winning Prizes (Randomly selected per user)
+    const possiblePrizes = [
+      { name: "2GB Data", doubled: "4GB Data", segmentIndex: 0 },
+      { name: "Rs. 50 Reload", doubled: "Rs. 100 Reload", segmentIndex: 2 },
+      { name: "Rs. 100 Reload", doubled: "Rs. 200 Reload", segmentIndex: 4 }
+    ];
+
+    // Randomize win spin (either 2nd spin or 3rd spin) & random prize for each user
+    const winningSpinNumber = Math.random() < 0.45 ? 2 : 3;
+    const selectedPrizeObj = possiblePrizes[Math.floor(Math.random() * possiblePrizes.length)];
+
+    let spinCount = 0;
+    let isSpinning = false;
+    let currentRotation = 0;
+    let userPhone = "";
+    let currentRewardText = selectedPrizeObj.name;
+    let isDoubled = false;
+
+    // Task Counters
+    let friendsShared = 0; // Goal: 10
+    let groupsShared = 0;  // Goal: 3
+    let adsWatched = 0;    // Goal: 10
+    let bonusAdsWatched = 0; // Goal: 10
+
+    // Draw Wheel on Canvas
+    const canvas = document.getElementById("wheelCanvas");
+    const ctx = canvas.getContext("2d");
+    const centerX = canvas.width / 2;
+    const centerY = canvas.height / 2;
+    const radius = canvas.width / 2;
+    const arc = (2 * Math.PI) / segments.length;
+
+    function drawWheel() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      segments.forEach((seg, i) => {
+        const angle = i * arc;
+        ctx.beginPath();
+        ctx.fillStyle = seg.color;
+        ctx.moveTo(centerX, centerY);
+        ctx.arc(centerX, centerY, radius, angle, angle + arc);
+        ctx.lineTo(centerX, centerY);
+        ctx.fill();
+
+        // Segment Border
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#fde047";
+        ctx.stroke();
+
+        // Text
+        ctx.save();
+        ctx.translate(centerX, centerY);
+        ctx.rotate(angle + arc / 2);
+        ctx.textAlign = "right";
+        ctx.fillStyle = seg.text;
+        ctx.font = "bold 15px 'Noto Sans Sinhala', sans-serif";
+        ctx.fillText(seg.label, radius - 18, 6);
+        ctx.restore();
+      });
+    }
+    drawWheel();
+
+    // Handle Spin Button
+    function handleSpin() {
+      if (isSpinning || spinCount >= 3) return;
+      isSpinning = true;
+      spinCount++;
+
+      const spinBtn = document.getElementById("spinBtn");
+      spinBtn.disabled = true;
+      spinBtn.classList.remove("btn-glow");
+      spinBtn.innerText = "කරකැවෙමින් පවතී...";
+
+      let targetIndex;
+      const isWinningSpin = (spinCount === winningSpinNumber);
+
+      if (!isWinningSpin) {
+        // Pick one of the "Try Again" segments (Index 1, 3, or 5)
+        const tryAgainIndices = [1, 3, 5];
+        targetIndex = tryAgainIndices[Math.floor(Math.random() * tryAgainIndices.length)];
+      } else {
+        // Land on the user's randomly assigned winning prize!
+        targetIndex = selectedPrizeObj.segmentIndex;
+      }
+
+      // Pointer is at TOP (270 degrees in Canvas coordinates)
+      const sliceDeg = 360 / segments.length; // 60 deg
+      const sliceCenterDeg = targetIndex * sliceDeg + sliceDeg / 2;
+      const desiredMod = (270 - sliceCenterDeg + 360) % 360;
+      const currentMod = currentRotation % 360;
+      const deltaDeg = (desiredMod - currentMod + 360) % 360;
+
+      // Spin 6 full circles + exact offset
+      const totalSpin = 360 * 6 + deltaDeg;
+      currentRotation += totalSpin;
+
+      canvas.style.transition = "transform 4.2s cubic-bezier(0.15, 0.85, 0.25, 1)";
+      canvas.style.transform = `rotate(${currentRotation}deg)`;
+
+      setTimeout(() => {
+        isSpinning = false;
+        const left = 3 - spinCount;
+        document.getElementById("spins-left-badge").innerText = `${left} ක් ඇත`;
+
+        if (!isWinningSpin) {
+          showSpinModal(
+            "😅",
+            "අයියෝ! Try Again",
+            `මේ වතාවේ Try Again ආවා. තව අවස්ථා ${left} ක් තියෙනවා, නැවත කරකවන්න!`,
+            "නැවත කරකවන්න 🎡",
+            false
+          );
+          spinBtn.disabled = false;
+          spinBtn.innerText = "🎡 නැවත කරකවන්න";
+        } else {
+          // Won the prize!
+          document.getElementById("won-prize-display").innerText = currentRewardText;
+          document.getElementById("current-reward-badge").innerText = currentRewardText;
+          document.getElementById("bonus-title").innerText = `🚀 ${currentRewardText} -> ${selectedPrizeObj.doubled} කරගන්න!`;
+          document.getElementById("bonus-desc").innerHTML = `ඔබට අවශ්‍ය නම් තවත් දැන්වීම් 10ක් නරඹා ඔබ දිනාගත් <b>${currentRewardText}</b> ප්‍රමාණය <b>${selectedPrizeObj.doubled}</b> දක්වා වැඩි කරගත හැක! (අත්‍යවශ්‍ය නොවේ).`;
+
+          showSpinModal(
+            "🎉",
+            `සුභ පැතුම්! ${currentRewardText} දිනුවා!`,
+            `නත්තල් විශේෂ තෑග්ග ලෙස ඔබ ${currentRewardText} දිනාගෙන ඇත. දැන් ඔබගේ දුරකථන අංකය ඇතුළත් කරන්න.`,
+            "තෑග්ග ලබාගන්න ➔",
+            true
+          );
+        }
+      }, 4300);
+    }
+
+    function showSpinModal(emoji, title, msg, btnText, isWin) {
+      document.getElementById("modalEmoji").innerText = emoji;
+      document.getElementById("modalTitle").innerText = title;
+      document.getElementById("modalMsg").innerText = msg;
+      const btn = document.getElementById("modalBtn");
+      btn.innerText = btnText;
+      btn.setAttribute("data-win", isWin ? "1" : "0");
+      document.getElementById("spinModal").classList.remove("hidden");
+    }
+
+    function closeSpinModal() {
+      const isWin = document.getElementById("modalBtn").getAttribute("data-win") === "1";
+      document.getElementById("spinModal").classList.add("hidden");
+      if (isWin) {
+        document.getElementById("step-spin").classList.add("hidden");
+        document.getElementById("step-phone").classList.remove("hidden");
+      }
+    }
+
+    // Detect Sri Lankan Mobile Network
+    function detectNetwork(val) {
+      const badge = document.getElementById("networkBadge");
+      const clean = val.replace(/\D/g, "");
+      if (clean.length >= 3) {
+        const prefix = clean.substring(0, 3);
+        badge.classList.remove("hidden");
+        if (["077", "076", "074"].includes(prefix)) {
+          badge.innerText = "DIALOG";
+          badge.className = "absolute right-3 top-1/2 -translate-y-1/2 text-xs font-extrabold px-2.5 py-1 rounded-md bg-red-600 text-white";
+        } else if (["071", "070"].includes(prefix)) {
+          badge.innerText = "MOBITEL";
+          badge.className = "absolute right-3 top-1/2 -translate-y-1/2 text-xs font-extrabold px-2.5 py-1 rounded-md bg-blue-600 text-white";
+        } else if (["078", "072"].includes(prefix)) {
+          badge.innerText = "HUTCH";
+          badge.className = "absolute right-3 top-1/2 -translate-y-1/2 text-xs font-extrabold px-2.5 py-1 rounded-md bg-orange-500 text-white";
+        } else if (["075"].includes(prefix)) {
+          badge.innerText = "AIRTEL";
+          badge.className = "absolute right-3 top-1/2 -translate-y-1/2 text-xs font-extrabold px-2.5 py-1 rounded-md bg-rose-700 text-white";
+        } else {
+          badge.innerText = "MOBILE";
+          badge.className = "absolute right-3 top-1/2 -translate-y-1/2 text-xs font-extrabold px-2.5 py-1 rounded-md bg-gray-700 text-white";
+        }
+      } else {
+        badge.classList.add("hidden");
+      }
+    }
+
+    function submitPhoneNumber() {
+      const input = document.getElementById("phoneInput").value.replace(/\D/g, "");
+      const errorEl = document.getElementById("phoneError");
+
+      if (input.length !== 10 || !input.startsWith("07")) {
+        errorEl.classList.remove("hidden");
+        return;
+      }
+      errorEl.classList.add("hidden");
+      userPhone = input;
+
+      document.getElementById("display-phone").innerText = userPhone;
+      document.getElementById("step-phone").classList.add("hidden");
+      document.getElementById("step-tasks").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // TASK 1: WhatsApp Share (10 Friends + 3 Groups = 13 total clicks)
+    function handleWhatsAppShare() {
+      const siteUrl = window.location.href;
+      const message = encodeURIComponent(
+        `🎄 නත්තල් විශේෂ තෑගි! 🎁\nමම දැන් නොමිලේ ${currentRewardText} දිනාගත්තා! ඔයත් දැන්ම පහත Link එකෙන් ගිහින් Spin කරලා Data හෝ Reload දිනාගන්න 👇\n${siteUrl}`
+      );
+      window.open(`https://api.whatsapp.com/send?text=${message}`, "_blank");
+
+      setTimeout(() => {
+        if (friendsShared < 10) {
+          friendsShared++;
+        } else if (groupsShared < 3) {
+          groupsShared++;
+        }
+
+        // Update UI Bars
+        document.getElementById("friends-count-text").innerText = `${friendsShared} / 10`;
+        document.getElementById("friends-bar").style.width = `${(friendsShared / 10) * 100}%`;
+
+        document.getElementById("groups-count-text").innerText = `${groupsShared} / 3`;
+        document.getElementById("groups-bar").style.width = `${(groupsShared / 3) * 100}%`;
+
+        const totalDone = friendsShared + groupsShared;
+        const btn = document.getElementById("whatsappBtn");
+        const btnText = document.getElementById("whatsappBtnText");
+
+        if (friendsShared < 10) {
+          btnText.innerText = `මිතුරන්ට Share කරන්න (${friendsShared}/10)`;
+        } else if (groupsShared < 3) {
+          btnText.innerText = `WhatsApp Groups 3කට Share කරන්න (${groupsShared}/3)`;
+        } else {
+          btnText.innerText = "✅ WhatsApp Share සම්පූර්ණයි!";
+          btn.disabled = true;
+          btn.classList.replace("bg-[#25D366]", "bg-green-700");
+          btn.classList.add("text-white", "cursor-default");
+          document.getElementById("task1-status").innerText = "✅ සම්පූර්ණයි";
+          document.getElementById("task1-status").className = "text-xs font-bold text-green-400";
+        }
+
+        checkAllTasksCompleted();
+      }, 1500);
+    }
+
+    // TASK 2: Watch 10 Ads
+    function handleWatchAd() {
+      if (adsWatched >= 10) return;
+
+      // Open Ad Link in new tab
+      window.open(ADSTERRA_DIRECT_LINK, "_blank");
+
+      const btn = document.getElementById("watchAdBtn");
+      btn.disabled = true;
+      btn.innerText = "⏳ දැන්වීම පරීක්ෂා වෙමින් පවතී...";
+
+      setTimeout(() => {
+        adsWatched++;
+        document.getElementById("ads-count-text").innerText = `${adsWatched} / 10`;
+        document.getElementById("ads-bar").style.width = `${(adsWatched / 10) * 100}%`;
+
+        if (adsWatched < 10) {
+          btn.disabled = false;
+          btn.innerText = `▶️ දැන්වීම බලන්න (${adsWatched + 1} / 10)`;
+        } else {
+          btn.innerText = "✅ දැන්වීම් 10ම නරඹා අවසන්!";
+          btn.className = "mt-4 w-full bg-green-700 text-white font-extrabold py-3 rounded-xl cursor-default";
+          document.getElementById("task2-status").innerText = "✅ සම්පූර්ණයි";
+          document.getElementById("task2-status").className = "text-xs font-bold text-green-400";
+        }
+
+        checkAllTasksCompleted();
+      }, 2000);
+    }
+
+    // BONUS TASK: Watch 10 More Ads to Double Reward
+    function handleWatchBonusAd() {
+      if (bonusAdsWatched >= 10) return;
+
+      window.open(ADSTERRA_DIRECT_LINK, "_blank");
+
+      const btn = document.getElementById("watchBonusAdBtn");
+      btn.disabled = true;
+      btn.innerText = "⏳ Bonus දැන්වීම පරීක්ෂා වෙමින්...";
+
+      setTimeout(() => {
+        bonusAdsWatched++;
+        document.getElementById("bonus-ads-text").innerText = `${bonusAdsWatched} / 10`;
+        document.getElementById("bonus-ads-bar").style.width = `${(bonusAdsWatched / 10) * 100}%`;
+
+        if (bonusAdsWatched < 10) {
+          btn.disabled = false;
+          btn.innerText = `⚡ Bonus දැන්වීම බලන්න (${bonusAdsWatched + 1} / 10)`;
+        } else {
+          isDoubled = true;
+          currentRewardText = selectedPrizeObj.doubled;
+          document.getElementById("current-reward-badge").innerText = `${currentRewardText} (2x Bonus!)`;
+          btn.innerText = `🎉 සුභ පැතුම්! ${currentRewardText} දක්වා වැඩි විය!`;
+          btn.className = "mt-3.5 w-full bg-green-600 text-white font-extrabold py-2.5 rounded-xl text-sm cursor-default";
+        }
+      }, 2000);
+    }
+
+    // Enable Final Claim Button once Task 1 & Task 2 are completed
+    function checkAllTasksCompleted() {
+      const task1Done = (friendsShared >= 10 && groupsShared >= 3);
+      const task2Done = (adsWatched >= 10);
+      const finalBtn = document.getElementById("finalClaimBtn");
+
+      if (task1Done && task2Done) {
+        finalBtn.disabled = false;
+        finalBtn.className = "btn-glow w-full bg-gradient-to-r from-green-500 via-emerald-500 to-green-600 text-white font-extrabold text-lg py-4 rounded-2xl shadow-2xl cursor-pointer";
+        finalBtn.innerText = `🎁 ${currentRewardText} දැන්ම ලබාගන්න!`;
+      }
+    }
+
+    function claimFinalReward() {
+      document.getElementById("final-phone").innerText = userPhone;
+      document.getElementById("final-prize").innerText = currentRewardText;
+      document.getElementById("step-tasks").classList.add("hidden");
+      document.getElementById("step-success").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Snowfall Effect
+    function createSnowflakes() {
+      const container = document.getElementById("snow-container");
+      const flakes = ["❄", "❅", "❆", "•"];
+      for (let i = 0; i < 28; i++) {
+        const flake = document.createElement("div");
+        flake.className = "snowflake";
+        flake.innerText = flakes[Math.floor(Math.random() * flakes.length)];
+        flake.style.left = Math.random() * 100 + "vw";
+        flake.style.fontSize = (Math.random() * 12 + 10) + "px";
+        flake.style.animationDuration = (Math.random() * 5 + 5) + "s";
+        flake.style.animationDelay = (Math.random() * 5) + "s";
+        container.appendChild(flake);
+      }
+    }
+    createSnowflakes();
+
+    // Live Winners Ticker Rotation
+    const fakeWinners = [
+      "077****482 අංකයට දැන් 2GB Data සක්‍රීය විය! 🎉",
+      "071****915 අංකයට Rs.100 Reload ලැබුණා! 💸",
+      "076****309 අංකයට Bonus සමඟ 4GB Data සක්‍රීය විය! 🔥",
+      "078****641 අංකයට Rs.50 Reload සක්‍රීය විය! 🎄",
+      "075****128 අංකයට 2GB Data ලැබුණා! 🎁"
+    ];
+    let winnerIdx = 0;
+    setInterval(() => {
+      winnerIdx = (winnerIdx + 1) % fakeWinners.length;
+      document.getElementById("live-winner-text").innerText = fakeWinners[winnerIdx];
+    }, 3500);
+  </script>
+</body>
+</html>
